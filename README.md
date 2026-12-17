@@ -2,7 +2,7 @@
 
 Нативное Android-приложение (Kotlin + Jetpack Compose + Material 3) для прямой печати этикеток на принтере **Brother PT-D450 / PT-D450VP** через кабель **USB OTG** по бинарному растровому протоколу Brother P-touch Raster (без проприетарного SDK).
 
-**Текущая версия:** [`v0.3.1`](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.3.1) · [CHANGELOG](CHANGELOG.md) · [План задач](TASKS.md) · [Правила работы](AGENTS.md)
+**Текущая версия:** [`v0.3.2`](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.3.2) · [CHANGELOG](CHANGELOG.md) · [План задач](TASKS.md) · [Правила работы](AGENTS.md)
 
 ## Возможности
 
@@ -49,7 +49,8 @@
 │   ├── 02-protocol-and-hardware.md
 │   ├── 03-architecture-and-features.md
 │   ├── 04-git-crypt-and-releases.md
-│   └── 05-testing-and-calibration.md
+│   ├── 05-testing-and-calibration.md
+│   └── 06-web-server-plan.md
 ├── group_vars/all/
 │   └── secrets.yml          # Зашифрованные секреты (git-crypt)
 ├── scripts/                 # Идемпотентные скрипты сборки, архивирования APK, диагностики и экспорта сессий
@@ -91,3 +92,4 @@ git-crypt unlock /путь/к/android-brother-pt-d450vp.git-crypt.key
 3. [Архитектура приложения и возможности редактора](docs/03-architecture-and-features.md)
 4. [Работа с Git, git-crypt, выгрузкой сессий и релизами](docs/04-git-crypt-and-releases.md)
 5. [План тестирования и калибровки печати на реальном железе](docs/05-testing-and-calibration.md)
+6. [План встроенного веб-сервера и веб-редактора (запланировано)](docs/06-web-server-plan.md)
