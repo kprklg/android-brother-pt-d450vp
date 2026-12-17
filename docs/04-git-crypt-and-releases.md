@@ -52,4 +52,14 @@ git-crypt status -e
 1. Обновлением `CHANGELOG.md`, `TASKS.md` и соответствующего раздела в `docs/`.
 2. Выгрузкой сессии в `session/` (зашифровано `git-crypt`).
 3. Сборкой и проверкой юнит-тестов: `./scripts/build-and-test.sh`.
-4. Аннотированным тегом `git tag -a vX.Y.Z -m "..."` и публикацией GitHub Release с прикреплённым APK через `gh release create`.
+4. Архивированием APK: `./scripts/archive-apk.sh` — копирует `app/build/outputs/apk/debug/app-debug.apk` в `dist/BrotherPTD450VP-v<версия>-debug.apk` и пересобирает `dist/SHA256SUMS`; таблицу в `dist/README.md` нужно дополнить новой строкой.
+5. Аннотированным тегом `git tag -a vX.Y.Z -m "..."` и публикацией GitHub Release с прикреплённым APK через `gh release create`.
+
+## 4. Архив APK в репозитории (`dist/`)
+
+Все версии APK хранятся в репозитории в папке `dist/`:
+- `BrotherPTD450VP-v<версия>-debug.apk` — APK каждого релиза (v0.1.0–v0.3.1 и далее);
+- `SHA256SUMS` — контрольные суммы, проверяются командой `cd dist && sha256sum -c SHA256SUMS`;
+- `README.md` — таблица версий с датами, размерами, хешами и ссылками на GitHub Releases.
+
+В `.gitignore` правило `*.apk` сохранено для сборочных артефактов, а для архива добавлено исключение `!dist/*.apk`. GitHub Releases остаются официальной точкой публикации, а `dist/` даёт полную историю версий прямо в git. В `dist/README.md` отмечено, что релиз `v0.1.2` был только документационным и APK не содержал, а в старых релизах `v0.1.0`–`v0.1.4` ассет на GitHub назывался `app-debug.apk`.
