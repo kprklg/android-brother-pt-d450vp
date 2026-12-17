@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.net.Uri
 import android.util.Base64
+import com.ptd450vp.labelprinter.model.CableFlagMetrics
 import com.ptd450vp.labelprinter.model.DitherMode
 import com.ptd450vp.labelprinter.model.FontChoice
 import com.ptd450vp.labelprinter.model.LabelBlock
@@ -48,6 +49,7 @@ object LabelRenderer {
                 is LabelBlock.QrBlock -> renderQrBlock(block, innerHeight, warnings)
                 is LabelBlock.BarcodeBlock -> renderBarcodeBlock(block, innerHeight, warnings)
                 is LabelBlock.ImageBlock -> renderImageBlock(block, innerHeight, warnings)
+                is LabelBlock.CableFlagBlock -> renderCableFlagBlock(block, innerHeight, warnings)
             }
             if (bmp != null) {
                 renderedBlocks.add(bmp)
@@ -195,6 +197,102 @@ object LabelRenderer {
             val singleH = fm.descent - fm.ascent
             val totalH = singleH + singleH * spacing * (lines.size - 1)
             if (totalH <= maxHeight - 2f) {
+                best = mid
+                low = mid
+            } else {
+                high = mid
+            }
+        }
+        return best
+    }
+
+    /**
+     * Renders a cable flag: two identical halves of [CableFlagMetrics.HALF_LENGTH_MM] separated by a
+     * blank gap equal to the cable diameter. Text is auto-fitted into each half (width and height)
+     * and clipped per half so the gap always stays blank.
+     */
+    private fun renderCableFlagBlock(
+        block: LabelBlock.CableFlagBlock,
+        maxHeight: Int,
+        warnings: MutableList<String>
+    ): Bitmap {
+        val rawLines = block.text.split("\n")
+        val hasText = rawLines.any { it.isNotBlank() }
+        val halfWidth = CableFlagMetrics.halfWidthPx()
+        val gapPx = CableFlagMetrics.gapPx(block.cableDiameterMm)
+        val totalWidth = halfWidth * 2 + gapPx
+
+        val paint = Paint().apply {
+            color = Color.BLACK
+            typeface = resolveTypeface(block.font, block.bold, block.italic)
+            isAntiAlias = false
+            isSubpixelText = false
+        }
+
+        val lineSpacing = 1.05f
+        val innerMargin = 5f
+        val maxTextWidth = halfWidth - innerMargin * 2
+        val chosenSize = if (hasText) {
+            findBestCableFlagFontSize(rawLines, paint, maxTextWidth, maxHeight, lineSpacing)
+        } else {
+            10f
+        }
+        paint.textSize = chosenSize
+
+        val fm = paint.fontMetrics
+        val singleLineHeight = fm.descent - fm.ascent
+        val lineStep = singleLineHeight * lineSpacing
+        val lineWidths = rawLines.map { line ->
+            if (line.isEmpty()) 0f else paint.measureText(line)
+        }
+        if (hasText && (lineWidths.maxOrNull() ?: 0f) > maxTextWidth) {
+            warnings.add("Флажок кабеля: текст слишком длинный для половины 35 мм — сократите или разбейте на строки")
+        }
+
+        val totalTextHeight = singleLineHeight + lineStep * (rawLines.size - 1)
+        val bitmap = Bitmap.createBitmap(totalWidth, maxHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.WHITE)
+
+        val startTop = (maxHeight - totalTextHeight) / 2f
+        val halfOffsets = floatArrayOf(0f, (halfWidth + gapPx).toFloat())
+        for (offset in halfOffsets) {
+            canvas.save()
+            canvas.clipRect(offset, 0f, offset + halfWidth, maxHeight.toFloat())
+            rawLines.forEachIndexed { idx, line ->
+                if (line.isNotEmpty()) {
+                    val lw = lineWidths[idx]
+                    val x = offset + (halfWidth - lw) / 2f
+                    val baseline = startTop + idx * lineStep - fm.ascent
+                    canvas.drawText(line, x, baseline, paint)
+                }
+            }
+            canvas.restore()
+        }
+        return bitmap
+    }
+
+    private fun findBestCableFlagFontSize(
+        lines: List<String>,
+        paint: Paint,
+        maxWidth: Float,
+        maxHeight: Int,
+        lineSpacing: Float
+    ): Float {
+        var low = 8f
+        var high = maxHeight.toFloat() * 1.15f
+        var best = low
+        val spacing = lineSpacing.coerceIn(0.85f, 1.8f)
+        repeat(16) {
+            val mid = (low + high) / 2f
+            paint.textSize = mid
+            val fm = paint.fontMetrics
+            val singleH = fm.descent - fm.ascent
+            val totalH = singleH + singleH * spacing * (lines.size - 1)
+            val maxLineWidth = lines.maxOfOrNull { line ->
+                if (line.isEmpty()) 0f else paint.measureText(line)
+            } ?: 0f
+            if (totalH <= maxHeight - 2f && maxLineWidth <= maxWidth) {
                 best = mid
                 low = mid
             } else {

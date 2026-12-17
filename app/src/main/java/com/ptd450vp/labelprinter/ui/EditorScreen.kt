@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.SettingsEthernet
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.ViewWeek
@@ -82,18 +85,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.ptd450vp.labelprinter.data.ProjectCodec
 import com.ptd450vp.labelprinter.model.BarcodeFormatOption
+import com.ptd450vp.labelprinter.model.CableFlagMetrics
 import com.ptd450vp.labelprinter.model.DitherMode
 import com.ptd450vp.labelprinter.model.FontChoice
 import com.ptd450vp.labelprinter.model.LabelBlock
 import com.ptd450vp.labelprinter.model.QrErrorCorrection
 import com.ptd450vp.labelprinter.model.TapeWidth
 import com.ptd450vp.labelprinter.model.TextAlignOption
+import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -259,6 +266,13 @@ fun EditorScreen(
                                     Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                                 }
                             )
+                            AssistChip(
+                                onClick = { viewModel.addBlock(LabelBlock.CableFlagBlock()) },
+                                label = { Text("Флажок кабеля") },
+                                leadingIcon = {
+                                    Icon(Icons.Default.SettingsEthernet, contentDescription = null, modifier = Modifier.size(18.dp))
+                                }
+                            )
                         }
                     }
                 }
@@ -269,7 +283,7 @@ fun EditorScreen(
                 item(key = "empty_blocks") {
                     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Этикетка пуста. Добавьте текст, QR-код, штрихкод или картинку выше, либо выберите готовый шаблон.",
+                            text = "Этикетка пуста. Добавьте текст, QR-код, штрихкод, картинку или флажок кабеля выше, либо выберите готовый шаблон.",
                             modifier = Modifier.padding(16.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -460,40 +474,52 @@ private fun PreviewAndPrintCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color(0xFFE0E5EC), RoundedCornerShape(8.dp))
-                    .padding(12.dp),
-                contentAlignment = Alignment.CenterStart
+                    .padding(12.dp)
             ) {
                 if (rendered != null) {
                     val img = remember(rendered.previewBitmap) {
                         rendered.previewBitmap.asImageBitmap()
                     }
-                    val scale = 2.2f
-                    val displayW = (rendered.previewBitmap.width * scale / 2.2f * 1.15f).dp
-                        .coerceAtLeast(60.dp)
-                    val displayH = (rendered.previewBitmap.height * 1.15f).dp
-                        .coerceIn(28.dp, 130.dp)
-
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        verticalAlignment = Alignment.CenterVertically
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .background(Color.White, RoundedCornerShape(3.dp))
-                                .border(1.dp, Color(0xFF90A4AE), RoundedCornerShape(3.dp))
-                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                        // Fit the whole label into the card when possible (up to 1.15 dp per printed px),
+                        // but don't shrink below 0.35 dp/px: very long labels stay horizontally scrollable.
+                        val availableDp = (maxWidth - 12.dp).value
+                        val fitScale = if (rendered.previewBitmap.width > 0) {
+                            availableDp / rendered.previewBitmap.width
+                        } else {
+                            1.15f
+                        }
+                        val dpPerPx = fitScale.coerceAtMost(1.15f).coerceAtLeast(0.35f)
+                        val displayW = (rendered.previewBitmap.width * dpPerPx).dp
+                            .coerceAtLeast(60.dp)
+                        val displayH = (rendered.previewBitmap.height * dpPerPx).dp
+                            .coerceIn(24.dp, 130.dp)
+
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Canvas(
+                            Box(
                                 modifier = Modifier
-                                    .width(displayW)
-                                    .height(displayH)
+                                    .background(Color.White, RoundedCornerShape(3.dp))
+                                    .border(1.dp, Color(0xFF90A4AE), RoundedCornerShape(3.dp))
+                                    .padding(horizontal = 6.dp, vertical = 4.dp)
                             ) {
-                                drawImage(
-                                    image = img,
-                                    dstOffset = IntOffset.Zero,
-                                    dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
-                                    filterQuality = FilterQuality.None
-                                )
+                                Canvas(
+                                    modifier = Modifier
+                                        .width(displayW)
+                                        .height(displayH)
+                                ) {
+                                    drawImage(
+                                        image = img,
+                                        dstOffset = IntOffset.Zero,
+                                        dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                                        filterQuality = FilterQuality.None
+                                    )
+                                }
                             }
                         }
                     }
@@ -620,6 +646,7 @@ private fun BlockEditorCard(
         is LabelBlock.QrBlock -> "QR-код #${index + 1}"
         is LabelBlock.BarcodeBlock -> "Штрихкод #${index + 1}"
         is LabelBlock.ImageBlock -> "Картинка #${index + 1}"
+        is LabelBlock.CableFlagBlock -> "Флажок кабеля #${index + 1}"
     }
 
     Card(
@@ -677,6 +704,7 @@ private fun BlockEditorCard(
                 is LabelBlock.QrBlock -> QrBlockEditor(block, onUpdate)
                 is LabelBlock.BarcodeBlock -> BarcodeBlockEditor(block, onUpdate)
                 is LabelBlock.ImageBlock -> ImageBlockEditor(block, onUpdate, onPickImage)
+                is LabelBlock.CableFlagBlock -> CableFlagBlockEditor(block, onUpdate)
             }
         }
     }
@@ -905,3 +933,81 @@ private fun ImageBlockEditor(
         valueRange = 40f..100f
     )
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CableFlagBlockEditor(
+    block: LabelBlock.CableFlagBlock,
+    onUpdate: (LabelBlock) -> Unit
+) {
+    var diameterText by remember(block.id) { mutableStateOf(formatMm(block.cableDiameterMm)) }
+
+    OutlinedTextField(
+        value = block.text,
+        onValueChange = { onUpdate(block.copy(text = it)) },
+        label = { Text("Текст на обеих сторонах (можно несколько строк)") },
+        modifier = Modifier.fillMaxWidth(),
+        minLines = 2,
+        maxLines = 4
+    )
+
+    Text(
+        "Флажок кабеля: две одинаковые половины по ${formatMm(CableFlagMetrics.HALF_LENGTH_MM)} мм, " +
+            "посередине пустой пробел ${formatMm(block.cableDiameterMm)} мм под диаметр кабеля.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Text("Диаметр кабеля (ширина пробела)", style = MaterialTheme.typography.labelMedium)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        CableFlagMetrics.PRESET_DIAMETERS_MM.forEach { preset ->
+            FilterChip(
+                selected = abs(block.cableDiameterMm - preset) < 0.05f,
+                onClick = {
+                    onUpdate(block.copy(cableDiameterMm = preset))
+                    diameterText = formatMm(preset)
+                },
+                label = { Text("${formatMm(preset)} мм") }
+            )
+        }
+    }
+
+    val parsedDiameter = diameterText.replace(',', '.').trim().toFloatOrNull()
+    val diameterValid = parsedDiameter != null &&
+        parsedDiameter in CableFlagMetrics.MIN_DIAMETER_MM..CableFlagMetrics.MAX_DIAMETER_MM
+    OutlinedTextField(
+        value = diameterText,
+        onValueChange = { input ->
+            diameterText = input
+            val value = input.replace(',', '.').trim().toFloatOrNull()
+            if (value != null && value in CableFlagMetrics.MIN_DIAMETER_MM..CableFlagMetrics.MAX_DIAMETER_MM) {
+                onUpdate(block.copy(cableDiameterMm = value))
+            }
+        },
+        label = {
+            Text(
+                "Своё значение, мм (${formatMm(CableFlagMetrics.MIN_DIAMETER_MM)}–${formatMm(CableFlagMetrics.MAX_DIAMETER_MM)})"
+            )
+        },
+        singleLine = true,
+        isError = !diameterValid,
+        supportingText = {
+            Text(
+                if (diameterValid) {
+                    "Пробел ${formatMm(CableFlagMetrics.sanitizeDiameter(block.cableDiameterMm))} мм · " +
+                        "половинка ${formatMm(CableFlagMetrics.HALF_LENGTH_MM)} мм · " +
+                        "всего ~${formatMm(CableFlagMetrics.totalLengthMm(block.cableDiameterMm))} мм"
+                } else {
+                    "Введите число от 2 до 15 мм (для витой пары обычно 5.5–6 мм)"
+                }
+            )
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+private fun formatMm(value: Float): String = "%.1f".format(Locale.US, value)

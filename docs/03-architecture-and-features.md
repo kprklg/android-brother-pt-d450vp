@@ -9,7 +9,8 @@ app/src/main/java/com/ptd450vp/labelprinter/
 ├── MainActivity.kt              # Точка входа, обработка USB_DEVICE_ATTACHED, Photo Picker
 ├── model/
 │   ├── TapeSpec.kt              # Спецификации лент TZe (3.5/6/9/12/18 мм, 180 dpi, 128 пинов)
-│   ├── LabelDocument.kt         # Модель документа, блоков (Text/QR/Barcode/Image) и PrintOptions
+│   ├── LabelDocument.kt         # Модель документа, блоков (Text/QR/Barcode/Image/CableFlag) и PrintOptions
+│   ├── CableFlagMetrics.kt      # Геометрия флажка кабеля: половина 35 мм, пробел = диаметр, лимиты 2–15 мм
 │   ├── LabelTemplate.kt         # Модель шаблона этикетки
 │   └── LabelProject.kt          # Модель проекта (документ + настройки печати, версия формата)
 ├── render/
@@ -23,7 +24,7 @@ app/src/main/java/com/ptd450vp/labelprinter/
 │   ├── PrinterTransport.kt      # Интерфейс транспорта + MockPrinterTransport (симулятор)
 │   └── UsbPrinterTransport.kt   # Android USB Host API (USB OTG) транспорт
 ├── data/
-│   ├── TemplateRepository.kt    # 6 встроенных шаблонов + хранение пользовательских в JSON
+│   ├── TemplateRepository.kt    # 7 встроенных шаблонов + хранение пользовательских в JSON
 │   ├── ProjectRepository.kt     # Каталог проектов в приватной памяти приложения (projects.json)
 │   └── ProjectCodec.kt          # Чистые функции кодирования/валидации файла проекта (.pt450.json)
 └── ui/
@@ -49,3 +50,5 @@ app/src/main/java/com/ptd450vp/labelprinter/
    При успешной печати `LabelViewModel` выставляет `showCutPrompt = true`, и `EditorScreen` показывает диалог «Нажмите на нож, чтобы отрезать ленту». Диалог один на всю партию: при `Chain Print` этикетки выходят встык, поэтому дополнительно напоминает разрезать ленту между ними. Закрытие диалога — `dismissCutPrompt()`.
 6. **Проекты этикеток (`v0.2.0`):**
    `LabelProject` хранит полный `LabelDocument` (включая картинки в base64) и `PrintOptions`. `ProjectRepository` ведёт каталог в `filesDir/projects.json` с атомарной заменой файла. Диалог `ProjectsDialog` позволяет сохранить текущий проект, сохранить копию, открыть или удалить проект. Экспорт/импорт идут через Storage Access Framework (`CreateDocument`/`OpenDocument`): файл `*.pt450.json` самодостаточен, `ProjectCodec` проверяет версию формата и название. Импортированный проект всегда получает новый `id`, чтобы не затирать существующий.
+7. **Флажок кабеля для витой пары (`v0.3.0`):**
+   `LabelBlock.CableFlagBlock` хранит текст и диаметр кабеля (2–15 мм, по умолчанию 5.5 мм). `LabelRenderer.renderCableFlagBlock` строит bitmap шириной `2 × 35 мм + диаметр` (на 180 dpi: `2 × 248 px + gapPx`, для 5.5 мм — 535 px ≈ 75.5 мм): две одинаковые половины с центрированным многострочным текстом, размер которого подбирается бинарным поиском одновременно под ширину половины и высоту ленты; каждая половина обрезается по своим границам, поэтому пробел всегда остаётся пустым. В редакторе доступны пресеты 5.0 / 5.5 / 6.0 мм и ручной ввод; встроенный шаблон «Флажок кабеля (витая пара)» создаёт готовую этикетку `SW1-P24`. Блок полностью сериализуется в проекты `.pt450.json`.

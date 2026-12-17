@@ -89,6 +89,22 @@ sealed class LabelBlock {
         val invert: Boolean = false,
         val scalePercent: Int = 100
     ) : LabelBlock()
+
+    /**
+     * Cable flag for twisted pair: the same text is printed twice (left and right half),
+     * separated by a blank gap whose width equals the cable diameter. Wrap the tape around
+     * the cable in the gap area and stick both halves together.
+     */
+    @Serializable
+    @SerialName("cable_flag")
+    data class CableFlagBlock(
+        override val id: String = UUID.randomUUID().toString(),
+        val text: String = "SW1-P24",
+        val cableDiameterMm: Float = CableFlagMetrics.DEFAULT_DIAMETER_MM,
+        val font: FontChoice = FontChoice.SANS_SERIF,
+        val bold: Boolean = true,
+        val italic: Boolean = false
+    ) : LabelBlock()
 }
 
 @Serializable

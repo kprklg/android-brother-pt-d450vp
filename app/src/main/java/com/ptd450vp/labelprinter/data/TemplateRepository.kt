@@ -2,6 +2,7 @@ package com.ptd450vp.labelprinter.data
 
 import android.content.Context
 import com.ptd450vp.labelprinter.model.BarcodeFormatOption
+import com.ptd450vp.labelprinter.model.CableFlagMetrics
 import com.ptd450vp.labelprinter.model.FontChoice
 import com.ptd450vp.labelprinter.model.LabelBlock
 import com.ptd450vp.labelprinter.model.LabelDocument
@@ -107,6 +108,23 @@ class TemplateRepository(context: Context) {
                     ),
                     horizontalPaddingPx = 14,
                     showBorder = false
+                )
+            ),
+            LabelTemplate(
+                id = "builtin_cable_flag",
+                name = "Флажок кабеля (витая пара)",
+                description = "12 мм · Две одинаковые стороны, пробел 5.5 мм под кабель",
+                builtIn = true,
+                document = LabelDocument(
+                    tapeWidth = TapeWidth.MM_12,
+                    blocks = listOf(
+                        LabelBlock.CableFlagBlock(
+                            id = "flag_1",
+                            text = "SW1-P24",
+                            cableDiameterMm = CableFlagMetrics.DEFAULT_DIAMETER_MM
+                        )
+                    ),
+                    horizontalPaddingPx = 10
                 )
             ),
             LabelTemplate(

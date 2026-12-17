@@ -20,7 +20,8 @@ class ProjectCodecTest {
             blocks = listOf(
                 LabelBlock.TextBlock(id = "t1", text = "Тестовая этикетка"),
                 LabelBlock.QrBlock(id = "q1", content = "https://example.org"),
-                LabelBlock.ImageBlock(id = "i1", pngBase64 = "iVBORw0KGgo=")
+                LabelBlock.ImageBlock(id = "i1", pngBase64 = "iVBORw0KGgo="),
+                LabelBlock.CableFlagBlock(id = "f1", text = "SW1-P24", cableDiameterMm = 5.5f)
             ),
             showBorder = true
         ),
@@ -37,10 +38,13 @@ class ProjectCodecTest {
         assertEquals(original.formatVersion, decoded.formatVersion)
         assertEquals(original.document.tapeWidth, decoded.document.tapeWidth)
         assertEquals(original.document.showBorder, decoded.document.showBorder)
-        assertEquals(3, decoded.document.blocks.size)
+        assertEquals(4, decoded.document.blocks.size)
         assertTrue(decoded.document.blocks[0] is LabelBlock.TextBlock)
         assertTrue(decoded.document.blocks[1] is LabelBlock.QrBlock)
         assertTrue(decoded.document.blocks[2] is LabelBlock.ImageBlock)
+        val flag = decoded.document.blocks[3] as LabelBlock.CableFlagBlock
+        assertEquals("SW1-P24", flag.text)
+        assertEquals(5.5f, flag.cableDiameterMm, 0.001f)
         assertEquals(3, decoded.printOptions.copies)
         assertEquals(false, decoded.printOptions.chainPrint)
         assertEquals(true, decoded.printOptions.mirrorVertical)
