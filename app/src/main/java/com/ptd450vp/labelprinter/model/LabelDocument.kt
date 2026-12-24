@@ -114,9 +114,8 @@ sealed class LabelBlock {
 @Serializable
 data class LabelDocument(
     val tapeWidth: TapeWidth = TapeWidth.MM_12,
-    val blocks: List<LabelBlock> = listOf(
-        LabelBlock.TextBlock(text = "Образец этикетки", autoFit = true)
-    ),
+    // New/empty documents start with no blocks: the editor shows the "empty label" hint instead of a sample text.
+    val blocks: List<LabelBlock> = emptyList(),
     val blockSpacingPx: Int = 14,
     val horizontalPaddingPx: Int = 12,
     val showBorder: Boolean = false,

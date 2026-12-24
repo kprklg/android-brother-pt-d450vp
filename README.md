@@ -2,7 +2,7 @@
 
 Нативное Android-приложение (Kotlin + Jetpack Compose + Material 3) для прямой печати этикеток на принтере **Brother PT-D450 / PT-D450VP** через кабель **USB OTG** по бинарному растровому протоколу Brother P-touch Raster (без проприетарного SDK).
 
-**Текущая версия:** [`v0.4.1`](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.4.1) · [CHANGELOG](CHANGELOG.md) · [План задач](TASKS.md) · [Правила работы](AGENTS.md)
+**Текущая версия:** [`v0.4.2`](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.4.2) · [CHANGELOG](CHANGELOG.md) · [План задач](TASKS.md) · [Правила работы](AGENTS.md)
 
 ## Возможности
 
@@ -36,6 +36,7 @@
 | Диалог проектов: сохранение, экспорт и импорт JSON | ![Проекты этикеток](docs/screenshots/06-projects.png) |
 | Флажок кабеля для витой пары: две одинаковые стороны и пробел под кабель | ![Флажок кабеля](docs/screenshots/07-cable-flag.png) |
 | Флажок кабеля: форматирование текста (шрифт, жирный/курсив, выравнивание, автоподбор) | ![Форматирование флажка](docs/screenshots/08-cable-flag-formatting.png) |
+| Стартовое состояние: пустая этикетка с подсказкой «Этикетка пуста» | ![Пустая этикетка](docs/screenshots/09-empty-label.png) |
 
 > Скриншоты сняты с эмулятора Android 15 (Pixel 6) через `adb exec-out screencap -p`.
 

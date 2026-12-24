@@ -17,6 +17,7 @@
 | [v0.3.3](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.3.3) | 2026-12-24 | — | — | релиз только документации (план сервера обновления APK), APK не прикладывался |
 | [v0.4.0](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.4.0) | 2026-12-24 | `BrotherPTD450VP-v0.4.0-debug.apk` | 17 100 653 | `aefac66cac4f030fcf75752276d116f073eb9fbf724f388b57c5d9c5e7d59ce5` |
 | [v0.4.1](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.4.1) | 2026-12-24 | `BrotherPTD450VP-v0.4.1-debug.apk` | 17 100 649 | `85d4476baf9d4a3a2db53b791c8675b2814029699795dd6b1beb8039aefe0363` |
+| [v0.4.2](https://github.com/kprklg/android-brother-pt-d450vp/releases/tag/v0.4.2) | 2026-12-24 | `BrotherPTD450VP-v0.4.2-debug.apk` | 17 100 649 | `81213e90a58afcda0dd6dbdcb43abee05c7a90a19fe53e93ab5bdeb465fcb719` |
 
 ## Примечания
 
