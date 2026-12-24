@@ -1,11 +1,13 @@
 package com.ptd450vp.labelprinter
 
 import com.ptd450vp.labelprinter.data.ProjectCodec
+import com.ptd450vp.labelprinter.model.FontChoice
 import com.ptd450vp.labelprinter.model.LabelBlock
 import com.ptd450vp.labelprinter.model.LabelDocument
 import com.ptd450vp.labelprinter.model.LabelProject
 import com.ptd450vp.labelprinter.model.PrintOptions
 import com.ptd450vp.labelprinter.model.TapeWidth
+import com.ptd450vp.labelprinter.model.TextAlignOption
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -21,7 +23,18 @@ class ProjectCodecTest {
                 LabelBlock.TextBlock(id = "t1", text = "Тестовая этикетка"),
                 LabelBlock.QrBlock(id = "q1", content = "https://example.org"),
                 LabelBlock.ImageBlock(id = "i1", pngBase64 = "iVBORw0KGgo="),
-                LabelBlock.CableFlagBlock(id = "f1", text = "SW1-P24", cableDiameterMm = 5.5f)
+                LabelBlock.CableFlagBlock(
+                    id = "f1",
+                    text = "SW1-P24",
+                    cableDiameterMm = 5.5f,
+                    font = FontChoice.MONOSPACE,
+                    fontSizePx = 42,
+                    autoFit = false,
+                    bold = true,
+                    italic = true,
+                    align = TextAlignOption.RIGHT,
+                    lineSpacingMultiplier = 1.2f
+                )
             ),
             showBorder = true
         ),
@@ -45,6 +58,13 @@ class ProjectCodecTest {
         val flag = decoded.document.blocks[3] as LabelBlock.CableFlagBlock
         assertEquals("SW1-P24", flag.text)
         assertEquals(5.5f, flag.cableDiameterMm, 0.001f)
+        assertEquals(FontChoice.MONOSPACE, flag.font)
+        assertEquals(42, flag.fontSizePx)
+        assertEquals(false, flag.autoFit)
+        assertEquals(true, flag.bold)
+        assertEquals(true, flag.italic)
+        assertEquals(TextAlignOption.RIGHT, flag.align)
+        assertEquals(1.2f, flag.lineSpacingMultiplier, 0.001f)
         assertEquals(3, decoded.printOptions.copies)
         assertEquals(false, decoded.printOptions.chainPrint)
         assertEquals(true, decoded.printOptions.mirrorVertical)

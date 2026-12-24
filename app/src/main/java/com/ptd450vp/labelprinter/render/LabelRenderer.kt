@@ -208,8 +208,9 @@ object LabelRenderer {
 
     /**
      * Renders a cable flag: two identical halves of [CableFlagMetrics.HALF_LENGTH_MM] separated by a
-     * blank gap equal to the cable diameter. Text is auto-fitted into each half (width and height)
-     * and clipped per half so the gap always stays blank.
+     * blank gap equal to the cable diameter. Text formatting matches [LabelBlock.TextBlock]
+     * (font, bold/italic, alignment, auto-fit or manual size, line spacing), is auto-fitted into
+     * each half (width and height) and clipped per half so the gap always stays blank.
      */
     private fun renderCableFlagBlock(
         block: LabelBlock.CableFlagBlock,
@@ -229,11 +230,15 @@ object LabelRenderer {
             isSubpixelText = false
         }
 
-        val lineSpacing = 1.05f
+        val lineSpacing = block.lineSpacingMultiplier.coerceIn(0.85f, 1.8f)
         val innerMargin = 5f
         val maxTextWidth = halfWidth - innerMargin * 2
         val chosenSize = if (hasText) {
-            findBestCableFlagFontSize(rawLines, paint, maxTextWidth, maxHeight, lineSpacing)
+            if (block.autoFit) {
+                findBestCableFlagFontSize(rawLines, paint, maxTextWidth, maxHeight, lineSpacing)
+            } else {
+                block.fontSizePx.coerceIn(8, 110).toFloat()
+            }
         } else {
             10f
         }
@@ -262,7 +267,11 @@ object LabelRenderer {
             rawLines.forEachIndexed { idx, line ->
                 if (line.isNotEmpty()) {
                     val lw = lineWidths[idx]
-                    val x = offset + (halfWidth - lw) / 2f
+                    val x = when (block.align) {
+                        TextAlignOption.LEFT -> offset + innerMargin
+                        TextAlignOption.CENTER -> offset + (halfWidth - lw) / 2f
+                        TextAlignOption.RIGHT -> offset + halfWidth - lw - innerMargin
+                    }
                     val baseline = startTop + idx * lineStep - fm.ascent
                     canvas.drawText(line, x, baseline, paint)
                 }

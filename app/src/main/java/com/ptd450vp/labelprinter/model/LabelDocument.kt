@@ -102,8 +102,12 @@ sealed class LabelBlock {
         val text: String = "SW1-P24",
         val cableDiameterMm: Float = CableFlagMetrics.DEFAULT_DIAMETER_MM,
         val font: FontChoice = FontChoice.SANS_SERIF,
+        val fontSizePx: Int = 36,
+        val autoFit: Boolean = true,
         val bold: Boolean = true,
-        val italic: Boolean = false
+        val italic: Boolean = false,
+        val align: TextAlignOption = TextAlignOption.CENTER,
+        val lineSpacingMultiplier: Float = 1.05f
     ) : LabelBlock()
 }
 

@@ -951,6 +951,72 @@ private fun CableFlagBlockEditor(
         maxLines = 4
     )
 
+    Text("Шрифт", style = MaterialTheme.typography.labelMedium)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        FontChoice.entries.forEach { font ->
+            FilterChip(
+                selected = block.font == font,
+                onClick = { onUpdate(block.copy(font = font)) },
+                label = { Text(font.displayName) }
+            )
+        }
+    }
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        FilterChip(
+            selected = block.bold,
+            onClick = { onUpdate(block.copy(bold = !block.bold)) },
+            label = { Text("Жирный") },
+            leadingIcon = { Icon(Icons.Default.FormatBold, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        )
+        FilterChip(
+            selected = block.italic,
+            onClick = { onUpdate(block.copy(italic = !block.italic)) },
+            label = { Text("Курсив") },
+            leadingIcon = { Icon(Icons.Default.FormatItalic, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        )
+        TextAlignOption.entries.forEach { align ->
+            val icon = when (align) {
+                TextAlignOption.LEFT -> Icons.AutoMirrored.Filled.FormatAlignLeft
+                TextAlignOption.CENTER -> Icons.Default.FormatAlignCenter
+                TextAlignOption.RIGHT -> Icons.AutoMirrored.Filled.FormatAlignRight
+            }
+            FilterChip(
+                selected = block.align == align,
+                onClick = { onUpdate(block.copy(align = align)) },
+                label = { Text(align.displayName) },
+                leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) }
+            )
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text("Автоподбор размера под половину флажка", style = MaterialTheme.typography.bodyMedium)
+        Switch(
+            checked = block.autoFit,
+            onCheckedChange = { onUpdate(block.copy(autoFit = it)) }
+        )
+    }
+
+    if (!block.autoFit) {
+        Text("Размер шрифта: ${block.fontSizePx} px", style = MaterialTheme.typography.labelMedium)
+        Slider(
+            value = block.fontSizePx.toFloat(),
+            onValueChange = { onUpdate(block.copy(fontSizePx = it.roundToInt())) },
+            valueRange = 8f..110f
+        )
+    }
+
     Text(
         "Флажок кабеля: две одинаковые половины по ${formatMm(CableFlagMetrics.HALF_LENGTH_MM)} мм, " +
             "посередине пустой пробел ${formatMm(block.cableDiameterMm)} мм под диаметр кабеля.",
