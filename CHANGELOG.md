@@ -2,6 +2,12 @@
 
 Все значимые изменения проекта фиксируются в этом файле. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версионирование — [Semantic Versioning](https://semver.org/).
 
+## [v0.4.1] - 2026-12-24
+
+### Изменено
+- Имя приложения в Android (лаунчере и настройках) переименовано с `PT-D450VP Печать` на **`Brother PT-D450VP`** (`app_name` в `app/src/main/res/values/strings.xml`).
+- `versionName`/`versionCode` приложения обновлены до `0.4.1` / `6`.
+
 ## [v0.4.0] - 2026-12-24
 
 ### Добавлено
